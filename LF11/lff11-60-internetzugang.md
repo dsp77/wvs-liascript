@@ -77,8 +77,20 @@ Laufzeitverzögerung = Signallaufzeit (Strecke ÷ Ausbreitungsgeschwindigkeit)
 
 Im Alltag wird „Bandbreite“ oft fälschlich für die maximale Datenrate benutzt. Fachlich korrekt: Die Bandbreite (Hz) **begrenzt** die mögliche Datenrate (bit/s). Zusätzlich unterscheidet man die vom Provider beworbene (*„bis zu“*), die physikalische (Sync-Rate) und die tatsächlich erreichte Datenrate (Durchsatz, Goodput).
 
-**Rechenbeispiel:** 1,5 GB laden bei 100 Mbit/s
-1,5 GB = 12.000 Mbit → 12.000 Mbit / 100 Mbit/s = **120 s** (ohne Protokoll-Overhead).
+**Präfixe: dezimal (SI) und binär (IEC 80000-13)**
+
+| | Dezimal (SI) | Binär (IEC) |
+|---|---|---|
+| Faktor | 10³ = 1.000 | 2¹⁰ = 1.024 |
+| Vorsilben | k (kilo), M (mega), G (giga) | **Ki** (kibi), **Mi** (mebi), **Gi** (gibi) |
+| Beispiel | 1 MB = 1.000.000 Byte | **1 MiB = 1.048.576 Byte** (2²⁰) |
+| Verwendung | **Datenraten** (kbit/s, Mbit/s, Gbit/s) und Herstellerangaben für Speicher | **Datenmengen** (Dateigröße, Arbeitsspeicher): KiB, MiB, GiB |
+
+Bit-Einheiten bleiben getrennt von Byte-Einheiten: 1 Byte = 8 bit, also 1 MiB = 8 Mibit. **Datenraten werden in der Netztechnik dezimal angegeben**, z. B. 100 Mbit/s = 100.000.000 bit/s. Bei Zeitberechnungen muss man deshalb die Datenmenge (binär) in bit umrechnen und durch die Datenrate (dezimal) teilen.
+
+**Rechenbeispiel:** 1,5 GiB laden bei 100 Mbit/s
+1,5 GiB = 1,5 · 2³⁰ Byte = 1.610.612.736 Byte = 12.884.901.888 bit
+12.884.901.888 bit / 100.000.000 bit/s ≈ **128,9 s** (ohne Protokoll-Overhead).
 
 ### 2.3 Einfluss auf verschiedene Inhalte
 
@@ -186,8 +198,23 @@ flowchart LR
 | GPON | 2,488 / 1,244 Gbit/s | Wellenlängen: 1490 nm down, 1310 nm up |
 | XG-PON / XGS-PON | 10 / 2,5 bzw. 10 / 10 Gbit/s | gleiche Faser, Koexistenz mit GPON möglich |
 
-Diese Datenrate wird **geteilt** (Shared Medium). Bei 1:32 Split und gleichzeitiger Volllast stehen ca. 2488 / 32 ≈ **78 Mbit/s** je Teilnehmer zur Verfügung. Da selten alle gleichzeitig senden, sind in der Praxis deutlich höhere Spitzenraten möglich.
-**Latenz:** sehr niedrig (typisch 1–5 ms), Jitter gering.
+**Wie wird die Kapazität verteilt?** Die Gesamtrate des PON-Ports wird von allen Teilnehmern geteilt (Shared Medium), aber in beiden Richtungen unterschiedlich:
+
+| | Downstream (OLT → ONT) | Upstream (ONT → OLT) |
+|---|---|---|
+| Verfahren | **Rahmenstrom im 125-µs-Takt (TDM)**, die OLT sendet an alle (Broadcast) | **TDMA**: Die ONTs senden nur in Zeitschlitzen (Bursts), die die OLT zuteilt |
+| Zuordnung | Jeder Rahmen enthält Daten für verschiedene ONTs (GEM-Ports). Jeder ONT filtert und entschlüsselt (AES) nur seine eigenen. | Jeder ONT hat ein oder mehrere **T-CONT**s, denen die OLT per Bandwidth Map Zeitschlitze gewährt |
+| Wer bestimmt den Anteil? | Der **Scheduler der OLT**, nach Bedarf und Tarif | Die OLT per **DBA** (Dynamic Bandwidth Assignment) |
+
+**Wichtig:** Die Zeitschlitze sind **nicht fest pro Kunde reserviert**. Ob ungenutzte Kapazität anderen zugutekommt, hängt von der Konfiguration ab:
+- **Fixed Bandwidth** (statisch): Der Anteil ist garantiert und bleibt reserviert. Ungenutzte Kapazität verfällt, ein anderer Kunde kann sie **nicht** nutzen. Das wird z. B. für Business- oder TDM-Emulationsdienste eingesetzt.
+- **Assured / Non-Assured / Best Effort** (dynamisch): Die garantierte Rate ist sicher, nicht abgerufene Kapazität verteilt die OLT per DBA an andere, die gerade mehr senden wollen. Im Privatkundenbereich ist das der Normalfall.
+
+Zusätzlich begrenzt der ISP die Rate jedes Kunden **per Tarifprofil** (z. B. 250 Mbit/s). Die Spitzenrate liegt also nie über dem gebuchten Wert.
+
+**Rechenbeispiel (Worst Case):** Bei 1:32 und gleichzeitiger Volllast aller Teilnehmer ergeben sich 2488 / 32 ≈ **78 Mbit/s** je Teilnehmer im Downstream. Da dynamisch zugeteilt wird und selten alle gleichzeitig Volllast haben, sind im Normalfall deutlich höhere Raten erreichbar (bis zum Tarifwert).
+
+**Latenz:** sehr niedrig (typisch 1–5 ms). Im Upstream kommt die Wartezeit auf den zugeteilten Zeitschlitz hinzu (ca. 0,1–1 ms). Der Jitter ist gering.
 **Alternative:** *Active Ethernet / P2P*, jeder Kunde hat eine eigene Faser zum Verteiler.
 
 ### 4.3 Mobilfunk (LTE / 5G)
