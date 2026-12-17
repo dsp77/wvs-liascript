@@ -236,6 +236,54 @@ Das Gebiet ist in **Funkzellen** aufgeteilt. Jede Zelle wird von einer **Basisst
 | Latenz | 30–50 ms | 10–20 ms (Ziel URLLC: ~1 ms) |
 | Zugriff | OFDMA/SC-FDMA, Scheduler verteilt Ressourcen in ms | zusätzlich flexible Zeitschlitze, Beamforming |
 
+#### Zellstruktur und Teilnehmeranzahl
+
+Das Versorgungsgebiet ist in **Funkzellen** aufgeteilt (Wabenstruktur). Eine Basisstation versorgt meist **drei Sektoren** von je ca. 120°, jeder Sektor ist eine eigene Zelle mit eigener Kapazität.
+
+```
+        ⬡ ⬡ ⬡          ◉ = Basisstation (Mast)
+       ⬡ ⬡ ⬡ ⬡         ⬡ = Funkzelle/Sektor
+        ⬡ ◉ ⬡          Nachbarzellen nutzen unterschiedliche Frequenzen
+       ⬡ ⬡ ⬡ ⬡         bzw. Ressourcen, um Störungen zu vermeiden
+        ⬡ ⬡ ⬡          (Frequenzwiederverwendung, Interferenz am Zellrand)
+```
+
+- **Reichweite und Größe:** Niedrige Frequenzen (700–800 MHz) tragen weit (große Zellen, Land), hohe Frequenzen (3,5 GHz, mmWave) tragen kurz, haben aber viel Bandbreite (kleine Zellen, Stadt, Small Cells). In dicht besiedelten Gebieten werden Zellen verkleinert, damit sich weniger Teilnehmer eine Zelle teilen.
+- **Handover:** Bewegt sich ein Gerät in eine andere Zelle, wird die Verbindung übergeben.
+
+**Wie wird die Zellkapazität aufgeteilt?** Der **Scheduler der Basisstation** teilt das Funkspektrum in kleinen Zeit-Frequenz-Einheiten (**Ressourcen**) zu. Es gibt keine feste Zuordnung pro Teilnehmer:
+
+```
+Frequenz ▲   (Subträger, OFDMA)
+         │ A A B B C │ A A D D C │ B B B D D │
+         │ A A B B C │ A A D D C │ B B B D D │   A–D = Teilnehmer
+         │ C C C A A │ B B B B A │ C C A A D │   jedes Kästchen = Ressourcenblock
+         └─────────────────────────────────────► Zeit
+           Zuteilung neu im Takt von ca. 1 ms (LTE: TTI),
+           bei 5G flexibel, Slots bis 0,125 ms
+```
+
+- **LTE:** Ein *Resource Block* umfasst 12 Subträger (180 kHz) × 1 Slot (0,5 ms). Der Scheduler entscheidet im 1-ms-Takt, wer welche Blöcke bekommt.
+- **5G NR:** zusätzlich flexible Slot-Längen (je nach Subträgerabstand von 15 bis 120 kHz, Slots von 1 ms bis 0,125 ms).
+- **Dynamisch:** Wer nichts sendet, belegt nichts. Die Ressourcen gehen an aktive Teilnehmer.
+
+**Wovon hängt die Datenrate eines Teilnehmers ab?**
+
+| Faktor | Wirkung |
+|---|---|
+| **Anzahl aktiver Teilnehmer** in der Zelle | Die Zellkapazität wird auf alle gleichzeitig aktiven Teilnehmer verteilt. Nur verbundene, aber ruhende Geräte zählen kaum. |
+| **Funkqualität (SINR)** | Bestimmt Modulation und Codierung (MCS): nah an der Basisstation z. B. 256-QAM (viele Bit je Symbol), am Zellrand QPSK (wenige Bit je Symbol). |
+| **Genutzte Bandbreite** | Mehr Spektrum (z. B. 20 MHz oder mehrere Träger) ergibt mehr Kapazität. |
+| **MIMO / Beamforming** | Mehrere Antennen erhöhen Datenrate und Kapazität. |
+| **Scheduler-Strategie** | Round Robin (gleiche Zeitanteile), Proportional Fair (Kompromiss aus Fairness und Effizienz), Max-Throughput. |
+
+**Rechenbeispiele (vereinfacht, die Zahlen sind illustrativ):**
+
+1. Zelle schafft 200 Mbit/s. Bei **8 gleichzeitig aktiven**, gleich guten Teilnehmern bekommt jeder im Mittel 200 / 8 = **25 Mbit/s**.
+2. Teilnehmer A (nah, 200 Mbit/s bei Alleinnutzung) und B (Zellrand, 20 Mbit/s bei Alleinnutzung) erhalten **gleiche Zeitanteile** (50 %): A bekommt 100 Mbit/s, B nur 10 Mbit/s. Gleiche Zeit ergibt also **nicht gleiche Datenrate**. Ein Teilnehmer am Zellrand verbraucht für wenige Bit viele Ressourcen und senkt damit die Gesamtkapazität der Zelle.
+
+**Auswirkung auf die Laufzeitverzögerung:** Bei hoher Zellauslastung wartet ein Paket länger auf seine Zuteilung (Warteschlange im Scheduler), die RTT und der Jitter steigen.
+
 **Einflüsse:** Entfernung zur Basisstation, Hindernisse, Wetter, **Auslastung der Zelle** (Shared Medium), Bewegung. Die Datenrate **schwankt** daher stark.
 **Nutzung als Festnetzersatz:** *Fixed Wireless Access* mit stationärem Router und Außenantenne.
 
@@ -277,6 +325,35 @@ flowchart LR
 | Eignung VoD/Download | gut (Datenrate zählt, hohe RTT bremst TCP, daher Beschleuniger PEP) | gut |
 
 **Einordnung der Laufzeit:** Die Signallaufzeit lässt sich bei Satelliten **nicht beeinflussen**, denn sie folgt aus der Bahnhöhe (Strecke ÷ Lichtgeschwindigkeit). Beim GEO ist die Strecke Kunde → Satellit → Gateway ca. 72.000 km, hin und zurück ca. 144.000 km, das ergibt rund 480 ms nur für die Ausbreitung. LEO ist rund **65-mal näher**, daher sinkt diese Verzögerung auf wenige Millisekunden. Die restliche Verzögerung entsteht durch Verarbeitung und Warteschlangen im Gateway, im Satelliten und im Netz des Anbieters. Bei LEO ohne Laser-Verbindungen zwischen den Satelliten (ISL) müssen Daten zudem über ein Gateway in Sichtweite fließen.
+
+#### Strahlkeulen, Zellen und Teilnehmeranzahl (Starlink als LEO-Beispiel)
+
+Ein Satellit strahlt nicht gleichmäßig auf die Erde, sondern bündelt seine Leistung in mehrere **Spotbeams** (Strahlkeulen). Jeder Strahl beleuchtet am Boden eine **Zelle** (eine Fläche), vergleichbar mit einer Mobilfunkzelle.
+
+```
+              🛰️ Satellit (ca. 550 km)
+             ╱ │ ╲   mehrere Spotbeams (gebündelt per Phased-Array,
+            ╱  │  ╲  elektronisch gesteuert)
+           ╱   │   ╲
+      ┌───┴┐ ┌─┴──┐ ┌┴───┐
+      │Z 1 │ │Z 2 │ │Z 3 │   Z = Zelle am Boden (Größenordnung: einige 10 km)
+      └────┘ └────┘ └────┘   Kunden in einer Zelle teilen sich die Kapazität
+```
+
+**Sieht der Kunde einen oder mehrere Satelliten?**
+- Die Antenne (Phased-Array, elektronisch ausgerichtet) hat ein weites Sichtfeld. Dort sind in der Regel **mehrere Satelliten gleichzeitig sichtbar**.
+- Zu einem Zeitpunkt ist das Terminal **mit einem Satelliten** (*Serving Satellite*) verbunden, den das Netz zuweist. Die Daten laufen dann zum Gateway oder, wenn der Satellit keines sieht, über Laserverbindungen (ISL) zu Nachbarsatelliten weiter.
+- Da der Satellit in Minuten über den Himmel zieht, wird **regelmäßig gewechselt** (Handover). Messstudien beobachten dafür ein Raster von etwa 15 Sekunden. Kurzzeitig kann dabei die Laufzeit schwanken oder ein Paketverlust auftreten.
+- Zum Vergleich **GEO**: Ein Spotbeam deckt eine große, **feststehende** Region ab (oft hunderte km Durchmesser), und das Terminal ist dauerhaft mit **einem** Satelliten verbunden.
+
+**Auswirkung der Teilnehmerzahl:** Kunden in derselben Zelle teilen sich die Kapazität des zuständigen Strahls (Zeit- und Frequenzressourcen werden vom Netz an die Terminals zugeteilt, die genauen Verfahren sind herstellerspezifisch). Die Kapazität einer Zelle ist begrenzt, mehrere Satelliten decken sie aber im Wechsel ab. In dicht besiedelten Gebieten sinkt die Datenrate je Kunde deshalb zu Spitzenzeiten, und Anbieter begrenzen die Zahl der Anschlüsse je Zelle oder priorisieren Tarife. Die Funkqualität (Wetter, Abschattung durch Bäume oder Gebäude, Elevationswinkel des Satelliten) beeinflusst zusätzlich Modulation und Datenrate.
+
+| | **GEO** | **LEO (z. B. Starlink)** |
+|---|---|---|
+| Strahlkeule | feststehend, große Fläche | bewegt sich mit dem Satelliten, kleine Zellen, dynamisch gesteuert |
+| Satelliten für den Kunden | einer (dauerhaft) | mehrere sichtbar, **einer aktiv**, Wechsel alle paar Sekunden bis Minuten |
+| Teilnehmer pro Strahl | sehr viele (große Fläche) | weniger je Zelle, aber nicht unbegrenzt |
+| Kapazitätsengpass | Strahl (Beam) | Zelle am Boden, Gateway/Rückkanal |
 
 **Weitere Einflüsse:** Wetter (Regendämpfung, besonders im Ka-Band), freie Sicht zum Himmel, **Shared Medium** (Kapazität pro Strahl/Zelle wird geteilt).
 **Typische Einsätze:** ländliche Gebiete ohne DSL/Glasfaser, Schiffe, Flugzeuge, Katastrophenfall.
