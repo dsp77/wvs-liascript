@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Abhängigkeiten bei der RSA-Schlüsselerzeugung</title>
+  <desc id="desc">Die Primzahlen p und q bestimmen n und Phi von n. Phi bestimmt e. Phi und e bestimmen d. n und e bilden den öffentlichen Schlüssel, n und d den privaten Schlüssel.</desc>
+
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ea580c"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .heading { font: 700 30px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; }
+      .subheading { font: 400 16px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #475569; }
+      .node { stroke-width: 2.5; }
+      .public-node { fill: #eff6ff; stroke: #2563eb; }
+      .secret-node { fill: #fff7ed; stroke: #ea580c; }
+      .node-title { font: 700 23px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; fill: #0f172a; }
+      .node-note { font: 400 15px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; fill: #475569; }
+      .edge-blue { fill: none; stroke: #2563eb; stroke-width: 3; marker-end: url(#arrow-blue); }
+      .edge-orange { fill: none; stroke: #ea580c; stroke-width: 3; marker-end: url(#arrow-orange); }
+      .legend { font: 600 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="700" rx="18"/>
+  <text class="heading" x="50" y="55">RSA-Schlüsselerzeugung</text>
+  <text class="subheading" x="50" y="82">Gerichtete Abhängigkeiten der Schlüsselparameter</text>
+
+  <!-- Kanten liegen hinter den Knoten. Blau: öffentlich, Orange: geheim. -->
+  <!-- p,q → n und φ(n) -->
+  <path class="edge-blue" d="M 250 320 C 295 320, 285 185, 338 185"/>
+  <path class="edge-orange" d="M 250 340 C 295 340, 285 435, 338 435"/>
+
+  <!-- φ(n) → e sowie φ(n),e → d -->
+  <path class="edge-blue" d="M 535 435 C 575 435, 565 330, 608 330"/>
+  <path class="edge-orange" d="M 440 485 L 440 585 L 608 585"/>
+  <path class="edge-orange" d="M 710 380 L 710 528"/>
+
+  <!-- n,e → Public Key -->
+  <path class="edge-blue" d="M 535 185 L 918 185"/>
+  <path class="edge-blue" d="M 805 315 C 855 315, 850 205, 918 205"/>
+
+  <!-- n,d → Private Key; getrennte Routen verhindern Pfeilüberlappungen -->
+  <path class="edge-orange" d="M 440 235 L 440 270 L 875 270 L 875 555 L 918 555"/>
+  <path class="edge-orange" d="M 805 585 L 918 585"/>
+
+  <!-- Eingaben -->
+  <g>
+    <rect class="node secret-node" x="60" y="285" width="190" height="90" rx="16"/>
+    <text class="node-title" x="155" y="326">p, q</text>
+    <text class="node-note" x="155" y="351">geheime Primzahlen</text>
+  </g>
+
+  <!-- Zwischenwerte -->
+  <g>
+    <rect class="node public-node" x="345" y="135" width="190" height="100" rx="16"/>
+    <text class="node-title" x="440" y="177">n = p · q</text>
+    <text class="node-note" x="440" y="205">öffentlicher Modulus</text>
+  </g>
+
+  <g>
+    <rect class="node secret-node" x="345" y="385" width="190" height="100" rx="16"/>
+    <text class="node-title" x="440" y="427">φ(n)</text>
+    <text class="node-note" x="440" y="455">geheimer Zwischenwert</text>
+  </g>
+
+  <g>
+    <rect class="node public-node" x="615" y="280" width="190" height="100" rx="16"/>
+    <text class="node-title" x="710" y="322">e auswählen</text>
+    <text class="node-note" x="710" y="350">öffentlicher Exponent</text>
+  </g>
+
+  <g>
+    <rect class="node secret-node" x="615" y="535" width="190" height="100" rx="16"/>
+    <text class="node-title" x="710" y="577">d berechnen</text>
+    <text class="node-note" x="710" y="605">privater Exponent</text>
+  </g>
+
+  <!-- Ergebnisse -->
+  <g>
+    <rect class="node public-node" x="925" y="135" width="225" height="100" rx="16"/>
+    <text class="node-title" x="1037.5" y="177">Public Key</text>
+    <text class="node-note" x="1037.5" y="205">(n, e)</text>
+  </g>
+
+  <g>
+    <rect class="node secret-node" x="925" y="535" width="225" height="100" rx="16"/>
+    <text class="node-title" x="1037.5" y="577">Private Key</text>
+    <text class="node-note" x="1037.5" y="605">(n, d)</text>
+  </g>
+
+  <!-- Legende -->
+  <g transform="translate(60 650)">
+    <circle cx="8" cy="0" r="7" fill="#2563eb"/>
+    <text class="legend" x="24" y="5">öffentlich</text>
+    <circle cx="135" cy="0" r="7" fill="#ea580c"/>
+    <text class="legend" x="151" y="5">geheim / privat</text>
+  </g>
+</svg>
